@@ -6,20 +6,22 @@
 //   KV_REST_API_URL / KV_REST_API_TOKEN            (créées par l'intégration Upstash)
 //   ou UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN
 //
-// GET  /api/forge                      → { partners, batches, shares, rev }
+// GET  /api/forge                      → { partners, batches, shares, upgrades, rev }
 // POST /api/forge  { ops: [...] }      → applique les opérations puis renvoie l'état
-//   op : { op: 'set' | 'merge' | 'delete', coll: 'partners' | 'batches' | 'shares', id, data? }
+//   op : { op: 'set' | 'merge' | 'delete', coll: 'partners' | 'batches' | 'shares' | 'upgrades', id, data? }
 // En-tête obligatoire : x-forge-key: <FORGE_KEY>
 
-const COLLS = ['partners', 'batches', 'shares'];
+const COLLS = ['partners', 'batches', 'shares', 'upgrades'];
 const MAX_OPS = 50, MAX_DOC = 4000, MAX_DOCS = 5000;
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** Champs permis par collection (tout le reste est ignoré). */
 const FIELDS = {
   partners: { name: 'str', order: 'num', playerId: 'str' },
-  batches: { name: 'str', tier: 'num', price: 'num', produced: 'num', note: 'str', createdAt: 'num', by: 'str', companyId: 'str', start: 'obj', end: 'obj', closed: 'bool' },
-  shares: { batchId: 'str', partnerId: 'str', iron: 'num', sent: 'num', sentAt: 'num', by: 'str' },
+  batches: { name: 'str', tier: 'num', price: 'num', produced: 'num', note: 'str', createdAt: 'num', by: 'str', companyId: 'str', start: 'obj', end: 'obj', closed: 'bool', buyer: 'str' },
+  shares: { batchId: 'str', partnerId: 'str', iron: 'num', sent: 'num', sentAt: 'num', by: 'str', paid: 'num', paidAt: 'num' },
+  // Montées de niveau de l'usine : coût partagé entre partenaires ; part = { idPartenaire: or déjà versé }
+  upgrades: { level: 'num', cost: 'num', buyer: 'str', part: 'obj', note: 'str', createdAt: 'num', by: 'str' },
 };
 
 export function clean(coll, data) {
@@ -61,8 +63,8 @@ const key = (c) => `forge:${c}`;
 const parseHash = (arr) => { const o = {}; for (let i = 0; i + 1 < (arr?.length ?? 0); i += 2) { try { o[arr[i]] = JSON.parse(arr[i + 1]); } catch { /* ignorer */ } } return o; };
 
 export async function readState(conf, fetchImpl) {
-  const [p, b, s, rev] = await redis(conf, [...COLLS.map((c) => ['HGETALL', key(c)]), ['GET', 'forge:rev']], fetchImpl);
-  return { partners: parseHash(p), batches: parseHash(b), shares: parseHash(s), rev: Number(rev) || 0 };
+  const [p, b, s, u, rev] = await redis(conf, [...COLLS.map((c) => ['HGETALL', key(c)]), ['GET', 'forge:rev']], fetchImpl);
+  return { partners: parseHash(p), batches: parseHash(b), shares: parseHash(s), upgrades: parseHash(u), rev: Number(rev) || 0 };
 }
 
 export async function applyOps(conf, ops, fetchImpl) {

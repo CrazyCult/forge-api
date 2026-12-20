@@ -54,3 +54,11 @@ test('le code d’équipe est obligatoire', async () => {
   assert.equal(res.code, 204);
   assert.equal(res.h['Access-Control-Allow-Origin'], '*');
 });
+
+test('montées de niveau et remboursements', async () => {
+  const f = fakeRedis();
+  await applyOps(conf, [{ op: 'set', coll: 'upgrades', id: 'u9', data: { level: 9, cost: 300, buyer: 'e', part: { e: 100, c: 0, j: 0 }, hack: 1 } }, { op: 'set', coll: 'shares', id: 's', data: { paid: 25, paidAt: 1 } }], f);
+  const s = await readState(conf, f);
+  assert.deepEqual({ level: s.upgrades.u9.level, cost: s.upgrades.u9.cost, part: s.upgrades.u9.part, hack: s.upgrades.u9.hack }, { level: 9, cost: 300, part: { e: 100, c: 0, j: 0 }, hack: undefined });
+  assert.equal(s.shares.s.paid, 25);
+});
