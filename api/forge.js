@@ -2,7 +2,7 @@
 // Une fonction Vercel, sans dépendance. Données dans Upstash Redis (intégration Vercel « Upstash for Redis »).
 //
 // Variables d'environnement (Vercel → Settings → Environment Variables) :
-//   FORGE_KEY                    code d'équipe (au moins 12 caractères), à donner aux partenaires
+//   FORGE_KEY                    code d'équipe (au moins 4 caractères), à donner aux partenaires
 //   KV_REST_API_URL / KV_REST_API_TOKEN            (créées par l'intégration Upstash)
 //   ou UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN
 //
@@ -97,7 +97,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'OPTIONS') return res.status(204).end();
   const expected = process.env.FORGE_KEY;
-  if (!expected || expected.length < 12) return res.status(500).json({ error: 'FORGE_KEY manquant ou trop court sur le serveur' });
+  if (!expected || expected.length < 4) return res.status(500).json({ error: 'FORGE_KEY manquant ou trop court (4 caractères minimum) sur le serveur' });
   if (!sameKey(String(req.headers['x-forge-key'] ?? ''), expected)) return res.status(401).json({ error: 'code d’équipe invalide' });
   const conf = redisConf();
   if (!conf) return res.status(500).json({ error: 'base Redis non configurée (intégration Upstash)' });

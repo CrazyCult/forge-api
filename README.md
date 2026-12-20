@@ -9,7 +9,7 @@ sans dépendance ; les données sont dans une base Redis gratuite (Upstash).
 1. Sur vercel.com : **Add New… → Project**, importe ce dépôt, puis **Deploy** (aucun réglage).
 2. Dans le projet : **Storage → Create Database → Upstash for Redis** (offre gratuite), relie-la au projet.
    Les variables `KV_REST_API_URL` et `KV_REST_API_TOKEN` (ou `UPSTASH_REDIS_REST_*`) sont ajoutées toutes seules.
-3. **Settings → Environment Variables** : ajoute `FORGE_KEY` = un code d'équipe d'au moins 12 caractères
+3. **Settings → Environment Variables** : ajoute `FORGE_KEY` = un code d'équipe d'au moins 4 caractères
    (par exemple trois mots au hasard). C'est ce code que les partenaires collent dans l'extension.
 4. **Deployments → Redeploy** pour prendre en compte les variables.
 5. Dans l'extension, onglet Forge : colle l'adresse du projet (`https://<projet>.vercel.app`) et le code d'équipe.
