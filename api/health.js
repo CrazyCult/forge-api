@@ -1,6 +1,6 @@
 // Vérification sans code d'équipe : dit seulement si le serveur est configuré (aucune donnée, aucun secret).
-/** Version des données : 2 = acheteur du fer, remboursements, montées de niveau. */
-export const VERSION = 2;
+/** Version des données : 2 = acheteur du fer, remboursements, montées de niveau ; 3 = fer apporté. */
+export const VERSION = 3;
 
 export default function handler(_req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');

@@ -19,7 +19,7 @@ const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const FIELDS = {
   partners: { name: 'str', order: 'num', playerId: 'str' },
   batches: { name: 'str', tier: 'num', price: 'num', produced: 'num', note: 'str', createdAt: 'num', by: 'str', companyId: 'str', start: 'obj', end: 'obj', closed: 'bool', buyer: 'str' },
-  shares: { batchId: 'str', partnerId: 'str', iron: 'num', sent: 'num', sentAt: 'num', by: 'str', paid: 'num', paidAt: 'num' },
+  shares: { batchId: 'str', partnerId: 'str', iron: 'num', sent: 'num', sentAt: 'num', by: 'str', paid: 'num', paidAt: 'num', given: 'num', givenAt: 'num' },
   // Montées de niveau de l'usine : coût partagé entre partenaires ; part = { idPartenaire: or déjà versé }
   upgrades: { level: 'num', cost: 'num', buyer: 'str', part: 'obj', note: 'str', createdAt: 'num', by: 'str' },
 };
