@@ -62,3 +62,12 @@ test('montées de niveau et remboursements', async () => {
   assert.deepEqual({ level: s.upgrades.u9.level, cost: s.upgrades.u9.cost, part: s.upgrades.u9.part, hack: s.upgrades.u9.hack }, { level: 9, cost: 300, part: { e: 100, c: 0, j: 0 }, hack: undefined });
   assert.equal(s.shares.s.paid, 25);
 });
+
+test('espaces séparés (x-forge-space)', async () => {
+  const f = fakeRedis();
+  await applyOps(conf, [{ op: 'set', coll: 'partners', id: 'a', data: { name: 'Parla' } }], f);
+  await applyOps(conf, [{ op: 'set', coll: 'partners', id: 'b', data: { name: 'Rival' } }], f, 'rr');
+  const d = await readState(conf, f), r = await readState(conf, f, 'rr');
+  assert.deepEqual(Object.keys(d.partners), ['a']);
+  assert.deepEqual(Object.keys(r.partners), ['b']);
+});

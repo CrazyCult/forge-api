@@ -10,6 +10,7 @@
 // POST /api/forge  { ops: [...] }      → applique les opérations puis renvoie l'état
 //   op : { op: 'set' | 'merge' | 'delete', coll: 'partners' | 'batches' | 'shares' | 'upgrades', id, data? }
 // En-tête obligatoire : x-forge-key: <FORGE_KEY>
+// En-tête facultatif : x-forge-space: <espace> (a-z, 0-9, -, 24 max) pour séparer les données d'un autre jeu (ex. « rr »).
 
 const COLLS = ['partners', 'batches', 'shares', 'upgrades'];
 const MAX_OPS = 50, MAX_DOC = 4000, MAX_DOCS = 5000;
@@ -59,15 +60,19 @@ export async function redis(conf, cmds, fetchImpl = fetch) {
   return out.map((x) => { if (x.error) throw new Error(x.error); return x.result; });
 }
 
-const key = (c) => `forge:${c}`;
+const SPACE = /^[a-z0-9-]{1,24}$/;
+/** Préfixe des clés : « forge: » (espace par défaut, données existantes) ou « forge:<espace>: ». */
+export const prefixOf = (space) => (space && SPACE.test(space) ? `forge:${space}:` : 'forge:');
 const parseHash = (arr) => { const o = {}; for (let i = 0; i + 1 < (arr?.length ?? 0); i += 2) { try { o[arr[i]] = JSON.parse(arr[i + 1]); } catch { /* ignorer */ } } return o; };
 
-export async function readState(conf, fetchImpl) {
-  const [p, b, s, u, rev] = await redis(conf, [...COLLS.map((c) => ['HGETALL', key(c)]), ['GET', 'forge:rev']], fetchImpl);
+export async function readState(conf, fetchImpl, space = '') {
+  const pre = prefixOf(space), key = (c) => pre + c;
+  const [p, b, s, u, rev] = await redis(conf, [...COLLS.map((c) => ['HGETALL', key(c)]), ['GET', pre + 'rev']], fetchImpl);
   return { partners: parseHash(p), batches: parseHash(b), shares: parseHash(s), upgrades: parseHash(u), rev: Number(rev) || 0 };
 }
 
-export async function applyOps(conf, ops, fetchImpl) {
+export async function applyOps(conf, ops, fetchImpl, space = '') {
+  const pre = prefixOf(space), key = (c) => pre + c;
   if (!Array.isArray(ops) || !ops.length || ops.length > MAX_OPS) throw Object.assign(new Error('ops : 1 à 50 opérations'), { status: 400 });
   for (const o of ops) {
     if (!COLLS.includes(o?.coll) || !ID.test(String(o?.id ?? '')) || !['set', 'merge', 'delete'].includes(o?.op)) throw Object.assign(new Error('opération invalide'), { status: 400 });
@@ -88,27 +93,29 @@ export async function applyOps(conf, ops, fetchImpl) {
   }
   const lens = await redis(conf, COLLS.map((c) => ['HLEN', key(c)]), fetchImpl);
   if (lens.reduce((a, n) => a + Number(n || 0), 0) > MAX_DOCS) throw Object.assign(new Error('base pleine'), { status: 507 });
-  cmds.push(['INCR', 'forge:rev']);
+  cmds.push(['INCR', pre + 'rev']);
   await redis(conf, cmds, fetchImpl);
 }
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'content-type, x-forge-key');
+  res.setHeader('Access-Control-Allow-Headers', 'content-type, x-forge-key, x-forge-space');
   res.setHeader('Cache-Control', 'no-store');
   if (req.method === 'OPTIONS') return res.status(204).end();
   const expected = process.env.FORGE_KEY;
   if (!expected || expected.length < 1) return res.status(500).json({ error: 'FORGE_KEY manquant sur le serveur' });
   if (!sameKey(String(req.headers['x-forge-key'] ?? ''), expected)) return res.status(401).json({ error: 'code d’équipe invalide' });
+  const space = String(req.headers['x-forge-space'] ?? '').toLowerCase();
+  if (space && !SPACE.test(space)) return res.status(400).json({ error: 'espace invalide' });
   const conf = redisConf();
   if (!conf) return res.status(500).json({ error: 'base Redis non configurée (intégration Upstash)' });
   try {
     if (req.method === 'POST') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body ?? {};
-      await applyOps(conf, body.ops);
+      await applyOps(conf, body.ops, undefined, space);
     } else if (req.method !== 'GET') return res.status(405).json({ error: 'méthode non permise' });
-    return res.status(200).json(await readState(conf));
+    return res.status(200).json(await readState(conf, undefined, space));
   } catch (e) {
     return res.status(e.status ?? 500).json({ error: e.message ?? 'erreur' });
   }
