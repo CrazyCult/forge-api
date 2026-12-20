@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forge commune — serveur</title>
+<style>body{margin:0;background:#0a0f1a;color:#e8e6df;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh}main{max-width:560px;padding:24px}h1{color:#f3c24a;font-size:28px;margin:0 0 8px}code{background:#131b2c;padding:2px 6px;border-radius:6px}#s{margin-top:16px;padding:12px;border:1px solid #262d3b;border-radius:12px}</style></head>
+<body><main><h1>Forge commune</h1><p>Serveur de l’onglet Forge de Parlamentum Brain. Colle l’adresse de cette page dans l’onglet Forge, avec le code d’équipe.</p>
+<div id="s">Vérification…</div></main>
+<script>fetch('/api/health').then(r=>r.json()).then(j=>{const s=document.getElementById('s');s.textContent='';const t=(x)=>{const p=document.createElement('div');p.textContent=x;s.appendChild(p)};t(j.ok?'✅ Prêt.':'⚠️ Pas encore prêt.');t('Code d’équipe : '+j.codeEquipe);t('Base de données : '+j.base)}).catch(()=>{document.getElementById('s').textContent='❌ /api/health ne répond pas.'})</script>
+</body></html>

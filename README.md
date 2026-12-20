@@ -22,3 +22,9 @@ sans dépendance ; les données sont dans une base Redis gratuite (Upstash).
 ## Tests
 
 `npm test` (Node 18+).
+
+## Vérifier
+
+Ouvre l'adresse du projet : la page d'accueil dit si le code d'équipe et la base sont configurés (`/api/health`).
+Utilise l'adresse **de production** (Settings → Domains, du type `forge-api-….vercel.app`), pas l'adresse
+d'un déploiement (`forge-xxxxxxxx-….vercel.app`) : celles-ci sont protégées par la connexion Vercel.
