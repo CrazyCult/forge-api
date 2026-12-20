@@ -1,0 +1,9 @@
+{
+  "name": "forge-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Serveur de la Forge commune (Parlamentum Brain) : lots de fer partagés entre partenaires.",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test test/*.test.js" }
+}
