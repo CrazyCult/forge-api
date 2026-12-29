@@ -19,6 +19,12 @@ sans dépendance ; les données sont dans une base Redis gratuite (Upstash).
 - Sans le code d'équipe, le serveur ne répond rien (401). Ne publie pas le code ; change-le dans Vercel s'il fuite.
 - Seuls des champs connus sont gardés (noms, quantités, statuts) ; aucun jeton du jeu n'est envoyé au serveur.
 
+## PEACE Sync
+
+`api/peace.js` garde le roster et les batailles affichés sur peace4hire.vercel.app (clés Redis `peace:*`, à part de la Forge).
+La lecture (`GET /api/peace`) est **publique** : ce sont les données du site. Toute écriture demande le code d'équipe.
+L'onglet « Peace » de Parlamentum Brain ajoute ou retire les mercenaires et envoie leurs statistiques une fois par jour.
+
 ## Tests
 
 `npm test` (Node 18+).

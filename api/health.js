@@ -1,6 +1,6 @@
 // Vérification sans code d'équipe : dit seulement si le serveur est configuré (aucune donnée, aucun secret).
-/** Version des données : 2 = acheteur du fer, remboursements, montées de niveau ; 3 = fer apporté ; 4 = espaces (x-forge-space). */
-export const VERSION = 4;
+/** Version des données : 2 = acheteur du fer, remboursements, montées de niveau ; 3 = fer apporté ; 4 = espaces (x-forge-space) ; 5 = PEACE Sync (/api/peace). */
+export const VERSION = 5;
 
 export default function handler(_req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');

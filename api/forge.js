@@ -39,14 +39,14 @@ export function clean(coll, data) {
   return out;
 }
 
-function sameKey(a, b) {
+export function sameKey(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
   let d = 0;
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
 
-function redisConf(env = process.env) {
+export function redisConf(env = process.env) {
   const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL;
   const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
   return url && token ? { url: url.replace(/\/$/, ''), token } : null;
@@ -63,7 +63,7 @@ export async function redis(conf, cmds, fetchImpl = fetch) {
 const SPACE = /^[a-z0-9-]{1,24}$/;
 /** Préfixe des clés : « forge: » (espace par défaut, données existantes) ou « forge:<espace>: ». */
 export const prefixOf = (space) => (space && SPACE.test(space) ? `forge:${space}:` : 'forge:');
-const parseHash = (arr) => { const o = {}; for (let i = 0; i + 1 < (arr?.length ?? 0); i += 2) { try { o[arr[i]] = JSON.parse(arr[i + 1]); } catch { /* ignorer */ } } return o; };
+export const parseHash = (arr) => { const o = {}; for (let i = 0; i + 1 < (arr?.length ?? 0); i += 2) { try { o[arr[i]] = JSON.parse(arr[i + 1]); } catch { /* ignorer */ } } return o; };
 
 export async function readState(conf, fetchImpl, space = '') {
   const pre = prefixOf(space), key = (c) => pre + c;
